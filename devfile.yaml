@@ -1,0 +1,54 @@
+schemaVersion: 2.2.2
+metadata:
+  name: devspaces-onboarding-demo
+attributes:
+  controller.devfile.io/storage-type: ephemeral
+components:
+  - name: dev-tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi9-latest
+      memoryLimit: 2Gi
+      memoryRequest: 512Mi
+      cpuLimit: 1000m
+      cpuRequest: 250m
+      mountSources: true
+      endpoints:
+        - name: web-preview
+          targetPort: 8080
+          exposure: public
+          protocol: https
+          secure: true
+commands:
+  - id: run-dev-server
+    exec:
+      label: "1. Run Dev Server (Port 8080)"
+      component: dev-tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: python3 app.py
+      group:
+        kind: run
+        isDefault: true
+  - id: run-tests
+    exec:
+      label: "2. Run Unit Tests"
+      component: dev-tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: python3 -m unittest discover -s tests -v
+      group:
+        kind: test
+        isDefault: true
+  - id: check-oc
+    exec:
+      label: "3. Verify OpenShift Session"
+      component: dev-tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: oc whoami && oc project
+  - id: deploy-openshift
+    exec:
+      label: "4. Build & Deploy App to OpenShift"
+      component: dev-tools
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        oc apply -f k8s/openshift-build.yaml && \
+        oc start-build devspaces-demo --from-dir=. --follow && \
+        oc get route devspaces-demo -o jsonpath='https://{.spec.host}{"\n"}'

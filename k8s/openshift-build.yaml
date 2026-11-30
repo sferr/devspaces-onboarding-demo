@@ -1,0 +1,94 @@
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: devspaces-demo
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: devspaces-demo
+spec:
+  output:
+    to:
+      kind: ImageStreamTag
+      name: devspaces-demo:latest
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Containerfile
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devspaces-demo
+  labels:
+    app: devspaces-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: devspaces-demo
+  template:
+    metadata:
+      labels:
+        app: devspaces-demo
+    spec:
+      containers:
+        - name: web
+          image: devspaces-demo:latest
+          imagePullPolicy: Always
+          env:
+            - name: DEVELOPER_NAME
+              value: "OpenShift Developer"
+            - name: WELCOME_BANNER
+              value: "Built & shipped directly from OpenShift Dev Spaces!"
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: devspaces-demo
+spec:
+  selector:
+    app: devspaces-demo
+  ports:
+    - name: http
+      port: 8080
+      targetPort: 8080
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: devspaces-demo
+spec:
+  to:
+    kind: Service
+    name: devspaces-demo
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
