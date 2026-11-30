@@ -51,4 +51,5 @@ commands:
       commandLine: |
         oc apply -f k8s/openshift-build.yaml && \
         oc start-build devspaces-demo --from-dir=. --follow && \
+        oc rollout status deployment/devspaces-demo --timeout=120s && \
         oc get route devspaces-demo -o jsonpath='https://{.spec.host}{"\n"}'

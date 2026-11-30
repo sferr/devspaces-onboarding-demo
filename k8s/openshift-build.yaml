@@ -2,6 +2,9 @@ apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:
   name: devspaces-demo
+spec:
+  lookupPolicy:
+    local: true
 ---
 apiVersion: build.openshift.io/v1
 kind: BuildConfig
@@ -25,6 +28,8 @@ metadata:
   name: devspaces-demo
   labels:
     app: devspaces-demo
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"devspaces-demo:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"web\")].image"}]'
 spec:
   replicas: 1
   selector:
@@ -39,11 +44,6 @@ spec:
         - name: web
           image: devspaces-demo:latest
           imagePullPolicy: Always
-          env:
-            - name: DEVELOPER_NAME
-              value: "OpenShift Developer"
-            - name: WELCOME_BANNER
-              value: "Built & shipped directly from OpenShift Dev Spaces!"
           ports:
             - containerPort: 8080
           readinessProbe:
