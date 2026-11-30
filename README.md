@@ -6,11 +6,11 @@ A zero-setup cloud developer workspace demo for **Red Hat OpenShift Dev Spaces**
 
 ## 1-Click Developer Onboarding
 
-[![Open in OpenShift Dev Spaces](https://img.shields.io/badge/Open%20in-OpenShift%20Dev%20Spaces-ee0000?logo=redhatopenshift&logoColor=white)](https://devspaces.apps.ocp.40-233-86-170.nip.io/#https://github.com/sferr/devspaces-onboarding-demo)
+[![Open in OpenShift Dev Spaces](https://img.shields.io/badge/Open%20in-OpenShift%20Dev%20Spaces-ee0000?logo=redhatopenshift&logoColor=white)](https://devspaces.sferr-ocp.duckdns.org/#https://github.com/sferr/devspaces-onboarding-demo)
 
 Direct launch link:
 ```text
-https://devspaces.apps.ocp.40-233-86-170.nip.io/#https://github.com/sferr/devspaces-onboarding-demo
+https://devspaces.sferr-ocp.duckdns.org/#https://github.com/sferr/devspaces-onboarding-demo
 ```
 
 ---
